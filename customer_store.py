@@ -5,26 +5,28 @@ The CustomerStore holds every Customer in a dict keyed by customer_id.
 It is the one place that assigns IDs and checks for duplicate emails,
 because it is the only thing that can see all the customers at once.
 
-Saving to and loading from a file comes in the next chunk.
+Saving and loading live in storage.py, so this file never touches disk.
 """
 
 from customer import Customer
 
 
 class CustomerStore:
-    def __init__(self):
+    def __init__(self, next_id=1):
         # { customer_id: Customer }
         self.customers = {}
+
+        # A counter that only ever goes up, so an ID is never reused,
+        # even after a customer is deleted. storage.py saves it to the
+        # file and passes it back in when loading.
+        self.next_id = next_id
 
     def _next_id(self):
         # The leading underscore is a convention meaning "internal helper,
         # not meant to be called from outside this class".
-        #
-        # The next ID is worked out from the IDs we already have, so it
-        # still works after loading customers from a file.
-        if not self.customers:
-            return 1
-        return max(self.customers) + 1   # max() of a dict looks at its keys
+        new_id = self.next_id
+        self.next_id += 1
+        return new_id
 
     def add_customer(self, email, first_name, last_name, **details):
         # **details collects any extra keyword arguments (phone, city, ...)
