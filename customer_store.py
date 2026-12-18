@@ -9,7 +9,7 @@ Saving and loading live in storage.py, so this file never touches disk.
 """
 
 from customer import Customer
-from validators import is_valid_email
+from validators import find_customer_errors
 
 
 class CustomerStore:
@@ -33,10 +33,19 @@ class CustomerStore:
         # **details collects any extra keyword arguments (phone, city, ...)
         # into a dict so we can pass them straight on to Customer.
         email = email.strip().lower()   # "John@Email.com " and "john@email.com" are the same person
+        first_name = first_name.strip()
+        last_name = last_name.strip()
 
-        # Check BEFORE _next_id(), so a rejected email doesn't use up an ID.
-        if not is_valid_email(email):
-            raise ValueError(f"'{email}' is not a valid email address")
+        # Check every field BEFORE _next_id(), so rejected data doesn't use up an ID.
+        # details.get("phone", "") means: the phone if one was given, otherwise "".
+        errors = find_customer_errors(
+            email, first_name, last_name,
+            phone=details.get("phone", ""),
+            postal_code=details.get("postal_code", ""),
+            country=details.get("country", ""),
+        )
+        if errors:   # an empty list counts as False, a non-empty one as True
+            raise ValueError("; ".join(errors))
 
         if self.find_by_email(email) is not None:
             raise ValueError(f"A customer with email {email} already exists")

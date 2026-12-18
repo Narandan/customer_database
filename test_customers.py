@@ -17,7 +17,44 @@ import unittest
 from customer import Customer
 from customer_store import CustomerStore
 from storage import load_store, save_store
-from validators import is_valid_email
+from validators import (find_customer_errors, is_valid_email, is_valid_name,
+                        is_valid_phone, is_valid_postal_code)
+
+
+class TestOtherValidation(unittest.TestCase):
+
+    def test_names(self):
+        for name in ["Ann", "O'Brien", "Jean-Luc", "José", "李"]:
+            with self.subTest(name=name):
+                self.assertTrue(is_valid_name(name))
+        for name in ["", "   ", "x" * 51]:
+            with self.subTest(name=name):
+                self.assertFalse(is_valid_name(name))
+
+    def test_phones(self):
+        for phone in ["", "555-0101", "(617) 555-0101", "+44 20 7946 0958"]:
+            with self.subTest(phone=phone):
+                self.assertTrue(is_valid_phone(phone))
+        for phone in ["123", "555-CALL-NOW", "617+5550101", "1" * 16]:
+            with self.subTest(phone=phone):
+                self.assertFalse(is_valid_phone(phone))
+
+    def test_us_postal_codes(self):
+        for code in ["", "02134", "02134-1234"]:
+            with self.subTest(code=code):
+                self.assertTrue(is_valid_postal_code(code, "USA"))
+        for code in ["2134", "021345", "ABCDE", "02134 1234"]:
+            with self.subTest(code=code):
+                self.assertFalse(is_valid_postal_code(code, "usa"))
+
+    def test_other_country_postal_codes(self):
+        self.assertTrue(is_valid_postal_code("K1A 0B1", "Canada"))
+        self.assertTrue(is_valid_postal_code("SW1A 1AA", "UK"))
+        self.assertFalse(is_valid_postal_code("K1A@0B1", "Canada"))
+
+    def test_all_errors_are_reported_together(self):
+        errors = find_customer_errors("bad", "", "Lee", phone="12")
+        self.assertEqual(len(errors), 3)   # email, first name, phone
 
 
 class TestEmailValidation(unittest.TestCase):

@@ -75,6 +75,21 @@ for attempt in ["not-an-email", "two@@email.com", "@email.com",
         print("Caught ValueError:", e)
 
 
+section("6b. ERROR: several bad fields reported at once")
+try:
+    store.add_customer("bad-email", "   ", "Lee",
+                       phone="555-CALL", postal_code="ABCDE", country="USA")
+except ValueError as e:
+    # The store joins all problems with "; ", so split them back out to print.
+    for problem in str(e).split("; "):
+        print("  -", problem)
+
+print("But real-world names and formats are accepted:")
+print("  ", store.add_customer("sean@email.ie", "Seán", "O'Brien",
+                               phone="+353 1 234 5678", postal_code="D02 X285",
+                               country="Ireland"))
+
+
 section("7. Delete, save, load: IDs are never reused")
 bad = store.add_customer("temp@email.com", "Temp", "Customer")
 print("Created:", bad)
