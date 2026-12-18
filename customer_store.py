@@ -9,6 +9,7 @@ Saving and loading live in storage.py, so this file never touches disk.
 """
 
 from customer import Customer
+from validators import is_valid_email
 
 
 class CustomerStore:
@@ -32,6 +33,10 @@ class CustomerStore:
         # **details collects any extra keyword arguments (phone, city, ...)
         # into a dict so we can pass them straight on to Customer.
         email = email.strip().lower()   # "John@Email.com " and "john@email.com" are the same person
+
+        # Check BEFORE _next_id(), so a rejected email doesn't use up an ID.
+        if not is_valid_email(email):
+            raise ValueError(f"'{email}' is not a valid email address")
 
         if self.find_by_email(email) is not None:
             raise ValueError(f"A customer with email {email} already exists")

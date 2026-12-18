@@ -66,13 +66,18 @@ except TypeError as e:
     print("Caught TypeError:", e)
 
 
-section("6. NOT an error, but should be: bad email")
-bad = store.add_customer("not-an-email", "Bad", "Data")
-print("Accepted anyway:", bad)
-print("Nothing checks that an email looks like an email yet.")
+section("6. ERROR: invalid emails are rejected")
+for attempt in ["not-an-email", "two@@email.com", "@email.com",
+                "john@email", "john@email..com", "john doe@email.com"]:
+    try:
+        store.add_customer(attempt, "Bad", "Data")
+    except ValueError as e:
+        print("Caught ValueError:", e)
 
 
 section("7. Delete, save, load: IDs are never reused")
+bad = store.add_customer("temp@email.com", "Temp", "Customer")
+print("Created:", bad)
 del store.customers[bad.customer_id]
 save_store(store, DEMO_FILE)
 print(f"Deleted #{bad.customer_id} and saved to {DEMO_FILE}")

@@ -17,6 +17,23 @@ import unittest
 from customer import Customer
 from customer_store import CustomerStore
 from storage import load_store, save_store
+from validators import is_valid_email
+
+
+class TestEmailValidation(unittest.TestCase):
+
+    def test_good_emails(self):
+        for email in ["john@email.com", "j.doe@mail.co.uk", "a+shop@x.io"]:
+            # subTest labels each case, so a failure tells you WHICH email broke.
+            with self.subTest(email=email):
+                self.assertTrue(is_valid_email(email))
+
+    def test_bad_emails(self):
+        for email in ["not-an-email", "two@@email.com", "@email.com",
+                      "john@email", "john@.com", "john@email.",
+                      "john@email..com", "john doe@email.com", ""]:
+            with self.subTest(email=email):
+                self.assertFalse(is_valid_email(email))
 
 
 class TestCustomerStore(unittest.TestCase):
@@ -42,6 +59,12 @@ class TestCustomerStore(unittest.TestCase):
         # raises this error. If it doesn't, the test fails.
         with self.assertRaises(ValueError):
             self.store.add_customer("A@X.COM", "Someone", "Else")
+
+    def test_invalid_email_is_rejected_without_using_an_id(self):
+        with self.assertRaises(ValueError):
+            self.store.add_customer("not-an-email", "Bad", "Data")
+        c = self.store.add_customer("a@x.com", "Ann", "Lee")
+        self.assertEqual(c.customer_id, 1)   # the failed attempt didn't use up #1
 
     def test_deleted_id_is_never_reused(self):
         self.store.add_customer("a@x.com", "Ann", "Lee")
